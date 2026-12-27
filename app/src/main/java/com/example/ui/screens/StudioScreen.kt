@@ -43,6 +43,7 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.ExposedDropdownMenuAnchorType
 import androidx.compose.material3.ExposedDropdownMenuBox
 import androidx.compose.material3.ExposedDropdownMenuDefaults
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -68,6 +69,7 @@ import androidx.compose.ui.unit.dp
 import com.example.R
 import com.example.data.audio.PlaybackState
 import com.example.data.local.AudioHistoryEntity
+import com.example.data.model.EmotionPreset
 import com.example.data.model.LanguageOption
 import com.example.data.model.StudioCatalog
 import com.example.data.model.TtsProviderType
@@ -99,6 +101,7 @@ fun StudioScreen(
     onClearScript: () -> Unit,
     onLanguageSelected: (LanguageOption) -> Unit,
     onVoiceSelected: (VoicePreset) -> Unit,
+    onEmotionSelected: (EmotionPreset) -> Unit,
     onSpeedChange: (Float) -> Unit,
     onPitchChange: (Float) -> Unit,
     onResetTuning: () -> Unit,
@@ -383,6 +386,49 @@ fun StudioScreen(
                                 onClick = { onVoiceSelected(voice) }
                             )
                         }
+                    }
+                }
+            }
+
+            item {
+                Surface(
+                    shape = RoundedCornerShape(22.dp),
+                    color = StudioSurface,
+                    border = BorderStroke(1.dp, StudioHairline),
+                    modifier = Modifier.fillMaxWidth()
+                ) {
+                    Column(
+                        modifier = Modifier.padding(16.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Text(
+                            text = stringResource(R.string.studio_emotion_title),
+                            style = MaterialTheme.typography.titleMedium,
+                            color = MaterialTheme.colorScheme.onSurface
+                        )
+                        Text(
+                            text = stringResource(R.string.studio_emotion_offline_note),
+                            style = MaterialTheme.typography.bodySmall,
+                            color = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            items(EmotionPreset.entries, key = { it.name }) { emotion ->
+                                FilterChip(
+                                    selected = emotion == uiState.selectedEmotion,
+                                    enabled = uiState.providerConfig.providerType == TtsProviderType.LOCAL_ANDROID,
+                                    onClick = { onEmotionSelected(emotion) },
+                                    label = { Text(emotion.label) },
+                                    modifier = Modifier.testTag(
+                                        "emotion_chip_${emotion.name.lowercase(Locale.ROOT)}"
+                                    )
+                                )
+                            }
+                        }
+                        Text(
+                            text = uiState.selectedEmotion.description,
+                            style = MaterialTheme.typography.bodySmall,
+                            color = StudioCyan
+                        )
                     }
                 }
             }

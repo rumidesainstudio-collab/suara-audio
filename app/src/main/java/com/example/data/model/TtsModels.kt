@@ -63,6 +63,29 @@ data class VoicePreset(
     val externalVoiceId: String
 )
 
+enum class EmotionPreset(
+    val label: String,
+    val description: String,
+    val speechRateMultiplier: Float,
+    val pitchMultiplier: Float,
+    val volume: Float
+) {
+    NATURAL("Natural", "Suara normal dan seimbang.", 1.0f, 1.0f, 1.0f),
+    ANGRY("Marah", "Tempo lebih tegas dengan nada lebih rendah.", 1.12f, 0.92f, 1.0f),
+    CONFUSED("Bingung", "Tempo sedikit ragu dengan nada lebih tinggi.", 0.92f, 1.08f, 0.9f),
+    QUESTIONING("Bertanya", "Nada lebih tinggi dan tempo percakapan.", 1.0f, 1.12f, 1.0f),
+    HAPPY("Senang", "Tempo lebih cepat dan nada lebih cerah.", 1.12f, 1.1f, 1.0f),
+    SAD("Sedih", "Tempo lambat, nada rendah, dan volume lembut.", 0.82f, 0.86f, 0.75f),
+    CALM("Tenang", "Tempo lambat dan volume lebih lembut.", 0.86f, 0.94f, 0.78f),
+    BREATH("Tarik napas", "Menambahkan jeda awal; bukan rekaman napas.", 0.84f, 0.9f, 0.72f);
+
+    fun adjustedSpeechRate(baseRate: Float): Float =
+        (baseRate * speechRateMultiplier).coerceIn(0.5f, 2.0f)
+
+    fun adjustedPitch(basePitch: Float): Float =
+        (basePitch * pitchMultiplier).coerceIn(0.5f, 1.5f)
+}
+
 data class SynthesisRequest(
     val text: String,
     val language: LanguageOption,
@@ -71,7 +94,8 @@ data class SynthesisRequest(
     val pitch: Float,
     val providerType: TtsProviderType,
     val proxyUrl: String,
-    val proxyUpstream: ProxyUpstream
+    val proxyUpstream: ProxyUpstream,
+    val emotion: EmotionPreset = EmotionPreset.NATURAL
 )
 
 data class SynthesisResult(

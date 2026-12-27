@@ -1,6 +1,7 @@
 package com.example.ui.state
 
 import com.example.data.local.AudioHistoryEntity
+import com.example.data.model.EmotionPreset
 import com.example.data.model.LanguageOption
 import com.example.data.model.ProviderConfig
 import com.example.data.model.StudioCatalog
@@ -23,6 +24,7 @@ data class SuaraUiState(
     val scriptText: String = "",
     val selectedLanguage: LanguageOption = StudioCatalog.languages.first(),
     val selectedVoice: VoicePreset = StudioCatalog.voices.first(),
+    val selectedEmotion: EmotionPreset = EmotionPreset.NATURAL,
     val speed: Float = 1.0f,
     val pitch: Float = 1.0f,
     val generationStatus: GenerationStatus = GenerationStatus.Idle,

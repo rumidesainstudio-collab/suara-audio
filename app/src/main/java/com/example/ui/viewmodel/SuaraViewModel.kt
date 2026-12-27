@@ -9,6 +9,7 @@ import com.example.data.audio.PlaybackState
 import com.example.data.local.AppDatabase
 import com.example.data.local.AudioHistoryEntity
 import com.example.data.local.ProviderPreferences
+import com.example.data.model.EmotionPreset
 import com.example.data.model.LanguageOption
 import com.example.data.model.ProviderConfig
 import com.example.data.model.ProxyUpstream
@@ -103,6 +104,10 @@ class SuaraViewModel(application: Application) : AndroidViewModel(application) {
         _uiState.update { it.copy(selectedVoice = voice) }
     }
 
+    fun onEmotionSelected(emotion: EmotionPreset) {
+        _uiState.update { it.copy(selectedEmotion = emotion) }
+    }
+
     fun onSpeedChange(speed: Float) {
         _uiState.update { it.copy(speed = speed.coerceIn(0.6f, 1.8f)) }
     }
@@ -112,7 +117,9 @@ class SuaraViewModel(application: Application) : AndroidViewModel(application) {
     }
 
     fun resetVoiceTuning() {
-        _uiState.update { it.copy(speed = 1.0f, pitch = 1.0f) }
+        _uiState.update {
+            it.copy(speed = 1.0f, pitch = 1.0f, selectedEmotion = EmotionPreset.NATURAL)
+        }
     }
 
     fun generateAudio() {
@@ -136,7 +143,8 @@ class SuaraViewModel(application: Application) : AndroidViewModel(application) {
                 pitch = snapshot.pitch,
                 providerType = snapshot.providerConfig.providerType,
                 proxyUrl = snapshot.providerConfig.proxyUrl,
-                proxyUpstream = snapshot.providerConfig.proxyUpstream
+                proxyUpstream = snapshot.providerConfig.proxyUpstream,
+                emotion = snapshot.selectedEmotion
             )
             repository.generateAndSave(request)
                 .onSuccess { outcome ->

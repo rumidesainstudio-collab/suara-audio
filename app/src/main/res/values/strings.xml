@@ -14,6 +14,8 @@
     <string name="studio_settings_label">Pengaturan Suara</string>
     <string name="studio_speed_label">Kecepatan</string>
     <string name="studio_pitch_label">Nada (Pitch)</string>
+    <string name="studio_emotion_title">Ekspresi suara • berfungsi offline</string>
+    <string name="studio_emotion_offline_note">Preset mengubah tempo, nada, dan volume di Mesin Lokal. Paket suara offline untuk bahasa pilihan harus diunduh di pengaturan Android.</string>
     <string name="studio_generate_cta">Generate Audio</string>
     <string name="studio_generating">Menghasilkan audio…</string>
     <string name="studio_save_cta">Simpan &amp; Dukung</string>

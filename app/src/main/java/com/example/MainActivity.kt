@@ -188,6 +188,7 @@ private fun SuaraStudioApp(
                             onClearScript = viewModel::clearScript,
                             onLanguageSelected = viewModel::onLanguageSelected,
                             onVoiceSelected = viewModel::onVoiceSelected,
+                            onEmotionSelected = viewModel::onEmotionSelected,
                             onSpeedChange = viewModel::onSpeedChange,
                             onPitchChange = viewModel::onPitchChange,
                             onResetTuning = viewModel::resetVoiceTuning,

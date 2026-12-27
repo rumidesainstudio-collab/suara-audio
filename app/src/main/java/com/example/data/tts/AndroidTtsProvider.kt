@@ -6,6 +6,7 @@ import android.os.Bundle
 import android.speech.tts.TextToSpeech
 import android.speech.tts.UtteranceProgressListener
 import android.speech.tts.Voice
+import com.example.data.model.EmotionPreset
 import com.example.data.model.SynthesisRequest
 import com.example.data.model.SynthesisResult
 import com.example.data.model.TtsProviderType
@@ -74,24 +75,40 @@ class AndroidTtsProvider(private val context: Context) : TtsProvider {
                 val outputFile = File(audioDir, fileName)
 
                 val langStatus = engine.isLanguageAvailable(request.language.locale)
-                var notice: String? = null
                 if (langStatus == TextToSpeech.LANG_MISSING_DATA || langStatus == TextToSpeech.LANG_NOT_SUPPORTED) {
-                    val fallbackLocale = Locale.getDefault()
-                    engine.language = fallbackLocale
-                    notice = "Bahasa ${request.language.label} belum terunduh di perangkat. Menggunakan suara default (${fallbackLocale.displayLanguage})."
-                } else {
-                    engine.language = request.language.locale
-                    selectMatchingVoice(engine, request.language.locale, request.voice.id)
+                    return@withLock Result.failure(
+                        IllegalStateException(
+                            "Suara offline ${request.language.label} belum tersedia. Unduh paket bahasa di pengaturan Text-to-Speech Android."
+                        )
+                    )
                 }
 
-                val effectiveRate = (request.speed + request.voice.defaultSpeedOffset).coerceIn(0.5f, 2.0f)
-                val effectivePitch = (request.pitch + request.voice.defaultPitchOffset).coerceIn(0.5f, 1.5f)
+                engine.language = request.language.locale
+                if (!selectMatchingVoice(engine, request.language.locale, request.voice.id)) {
+                    return@withLock Result.failure(
+                        IllegalStateException(
+                            "Tidak ada suara offline untuk ${request.language.label}. Unduh suara tersebut di pengaturan Text-to-Speech Android."
+                        )
+                    )
+                }
+
+                val effectiveRate = request.emotion.adjustedSpeechRate(
+                    request.speed + request.voice.defaultSpeedOffset
+                )
+                val effectivePitch = request.emotion.adjustedPitch(
+                    request.pitch + request.voice.defaultPitchOffset
+                )
                 engine.setSpeechRate(effectiveRate)
                 engine.setPitch(effectivePitch)
+                val synthesisText = if (request.emotion == EmotionPreset.BREATH) {
+                    "… ${request.text}"
+                } else {
+                    request.text
+                }
 
                 val utteranceId = "utt_${UUID.randomUUID()}"
                 val params = Bundle().apply {
-                    putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, 1.0f)
+                    putFloat(TextToSpeech.Engine.KEY_PARAM_VOLUME, request.emotion.volume)
                 }
 
                 withTimeout(45_000L) {
@@ -124,7 +141,7 @@ class AndroidTtsProvider(private val context: Context) : TtsProvider {
                         })
 
                         val enqueueResult = engine.synthesizeToFile(
-                            request.text,
+                            synthesisText,
                             params,
                             outputFile,
                             utteranceId
@@ -155,8 +172,12 @@ class AndroidTtsProvider(private val context: Context) : TtsProvider {
                         mimeType = "audio/wav",
                         durationMs = durationMs,
                         providerUsed = TtsProviderType.LOCAL_ANDROID,
-                        providerLabel = "Mesin Lokal • ${request.voice.name}",
-                        noticeMessage = notice
+                        providerLabel = "Mesin Lokal • ${request.voice.name} • ${request.emotion.label}",
+                        noticeMessage = if (request.emotion == EmotionPreset.NATURAL) {
+                            null
+                        } else {
+                            "Preset ${request.emotion.label} memakai prosodi lokal perangkat. Tidak ada pemrosesan AI cloud."
+                        }
                     )
                 )
             } catch (e: CancellationException) {
@@ -166,16 +187,23 @@ class AndroidTtsProvider(private val context: Context) : TtsProvider {
             }
         }
 
-    private fun selectMatchingVoice(engine: TextToSpeech, locale: Locale, presetId: String) {
-        val availableVoices: List<Voice> = engine.voices
+    private fun selectMatchingVoice(engine: TextToSpeech, locale: Locale, presetId: String): Boolean {
+        val languageVoices: List<Voice> = engine.voices
             ?.filter { voice ->
                 voice.locale.language.equals(locale.language, ignoreCase = true) &&
                     !voice.isNetworkConnectionRequired
             }
             ?.sortedBy { it.name }
             .orEmpty()
+        val availableVoices = if (locale.language.equals("en", ignoreCase = true)) {
+            languageVoices.filter {
+                it.locale.country.equals(locale.country, ignoreCase = true)
+            }
+        } else {
+            languageVoices
+        }
 
-        if (availableVoices.isEmpty()) return
+        if (availableVoices.isEmpty()) return false
 
         val indexSeed = when (presetId) {
             "aira_warm" -> 0
@@ -185,7 +213,10 @@ class AndroidTtsProvider(private val context: Context) : TtsProvider {
             else -> 4
         }
         val selected = availableVoices[indexSeed % availableVoices.size]
-        runCatching { engine.voice = selected }
+        return runCatching {
+            engine.voice = selected
+            true
+        }.getOrDefault(false)
     }
 
     override fun release() {
