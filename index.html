@@ -52,6 +52,21 @@
       letter-spacing: -.02em;
     }
 
+    .donation {
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 10px 16px;
+      color: var(--text);
+      background: var(--panel);
+      font-size: 14px;
+      font-weight: 800;
+      text-decoration: none;
+    }
+
+    .donation:hover {
+      border-color: rgba(103, 217, 197, .55);
+    }
+
     .mark {
       display: grid;
       place-items: center;
@@ -124,7 +139,7 @@
 
     .controls {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: 1fr 1fr 1fr;
       gap: 12px;
       margin: 12px 0;
     }
@@ -202,6 +217,7 @@
   <div class="shell">
     <header>
       <div class="brand"><span class="mark" aria-hidden="true">◉</span> Suara Studio</div>
+      <a class="donation" href="https://sociabuzz.com/rumislow/tribe" target="_blank" rel="noopener noreferrer">Dukung Kreator</a>
     </header>
 
     <main>
@@ -232,6 +248,14 @@
               <option value="1.25">Cepat</option>
             </select>
           </label>
+          <label>
+            Karakter Suara
+            <select id="gender" aria-label="Karakter Suara">
+              <option value="male" selected>Laki-laki</option>
+              <option value="female">Perempuan</option>
+              <option value="default">Suara perangkat</option>
+            </select>
+          </label>
         </div>
         <div class="actions">
           <button class="primary" id="speak" type="button">Generate &amp; Putar Suara</button>
@@ -246,6 +270,7 @@
     const text = document.querySelector("#text");
     const language = document.querySelector("#language");
     const speed = document.querySelector("#speed");
+    const gender = document.querySelector("#gender");
     const speakButton = document.querySelector("#speak");
     const stopButton = document.querySelector("#stop");
     const status = document.querySelector("#status");
@@ -273,8 +298,26 @@
       utterance.rate = Number(speed.value);
 
       const voices = window.speechSynthesis.getVoices();
-      const matchingVoice = voices.find((voice) => voice.lang === language.value)
-        || voices.find((voice) => voice.lang.startsWith(language.value.split("-")[0]));
+      const matchingVoices = voices.filter((voice) =>
+        voice.lang === language.value
+        || voice.lang.toLowerCase().startsWith(language.value.split("-")[0].toLowerCase())
+      );
+
+      const maleNames = /david|daniel|mark|ravi|male|guy|george|james|thomas|fred|alex|arthur/i;
+      const femaleNames = /zira|susan|samantha|karen|female|hazel|linda|moira|heera|tessa|victoria/i;
+      let matchingVoice;
+
+      if (gender.value === "male") {
+        matchingVoice = matchingVoices.find((voice) => maleNames.test(voice.name));
+        utterance.pitch = 0.75;
+      } else if (gender.value === "female") {
+        matchingVoice = matchingVoices.find((voice) => femaleNames.test(voice.name));
+        utterance.pitch = 1.15;
+      } else {
+        utterance.pitch = 1;
+      }
+
+      matchingVoice ||= matchingVoices[0];
       if (matchingVoice) utterance.voice = matchingVoice;
 
       utterance.onstart = () => updateStatus("Memutar suara...");
