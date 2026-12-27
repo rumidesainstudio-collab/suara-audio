@@ -1,0 +1,6 @@
+{
+  "name": "Suara Studio",
+  "description": "Studio AI Text-to-Speech modern bergaya dark mode untuk mengubah teks menjadi suara natural berbahasa Indonesia dan multibahasa.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

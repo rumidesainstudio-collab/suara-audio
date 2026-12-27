@@ -1,0 +1,64 @@
+<resources>
+    <string name="app_name">Suara Studio</string>
+    <string name="nav_studio">Studio</string>
+    <string name="nav_history">Riwayat</string>
+    <string name="nav_provider">Provider</string>
+
+    <string name="studio_tagline">AI Voice &amp; Text-to-Speech</string>
+    <string name="studio_script_label">Naskah</string>
+    <string name="studio_script_placeholder">Ketik atau tempel teks yang ingin diubah menjadi suara natural di sini...</string>
+    <string name="studio_clear_text">Hapus teks</string>
+    <string name="studio_sample_text">Contoh</string>
+    <string name="studio_voice_label">Karakter Suara</string>
+    <string name="studio_language_label">Bahasa</string>
+    <string name="studio_settings_label">Pengaturan Suara</string>
+    <string name="studio_speed_label">Kecepatan</string>
+    <string name="studio_pitch_label">Nada (Pitch)</string>
+    <string name="studio_generate_cta">Generate Audio</string>
+    <string name="studio_generating">Menghasilkan audio…</string>
+    <string name="studio_save_cta">Simpan &amp; Dukung</string>
+    <string name="studio_player_title">Pratinjau Audio</string>
+    <string name="studio_play">Putar audio</string>
+    <string name="studio_pause">Jeda audio</string>
+    <string name="studio_stop">Hentikan</string>
+    <string name="studio_hero_cd">Latar gelombang suara studio</string>
+    <string name="studio_empty_history_cd">Ilustrasi mikrofon studio</string>
+    <string name="studio_char_limit_fmt">%1$d / %2$d</string>
+    <string name="studio_save_success">Audio tersimpan di folder Download. Membuka halaman SociaBuzz…</string>
+    <string name="studio_save_error">Gagal menyimpan file audio: %1$s</string>
+    <string name="studio_empty_text_error">Masukkan teks terlebih dahulu sebelum menghasilkan audio.</string>
+    <string name="studio_support_note">Tombol Simpan akan menyimpan audio ke perangkat dan membuka dukungan di SociaBuzz.</string>
+    <string name="studio_firebase_notice">Mode AI Cloud (Gemini TTS) memerlukan Firebase. Aktifkan Firebase untuk suara AI cloud, atau gunakan Mesin Lokal &amp; Server Proxy Kustom.</string>
+
+    <string name="history_title">Riwayat Audio</string>
+    <string name="history_subtitle">Tersimpan secara lokal di perangkat ini</string>
+    <string name="history_empty_title">Belum ada audio tersimpan</string>
+    <string name="history_empty_body">Buat suara pertamamu di tab Studio. Semua hasil audio akan muncul di sini dan siap diputar ulang atau disimpan.</string>
+    <string name="history_go_studio">Buka Studio</string>
+    <string name="history_delete">Hapus</string>
+    <string name="history_clear_all">Hapus Semua</string>
+    <string name="history_delete_confirm_title">Hapus semua riwayat?</string>
+    <string name="history_delete_confirm_body">Tindakan ini akan menghapus seluruh daftar dan file audio lokal yang pernah dibuat.</string>
+    <string name="history_cancel">Batal</string>
+    <string name="history_item_saved">Tersimpan</string>
+
+    <string name="provider_title">Mesin &amp; Provider</string>
+    <string name="provider_subtitle">Atur sumber sintesis suara tanpa menyimpan API key di dalam APK</string>
+    <string name="provider_active_label">Provider Aktif</string>
+    <string name="provider_local_title">Mesin Lokal (Android TTS)</string>
+    <string name="provider_local_desc">Aktif &amp; offline. Menghasilkan file audio WAV asli langsung di perangkat menggunakan suara sistem (Bahasa Indonesia &amp; multibahasa).</string>
+    <string name="provider_gemini_title">Gemini AI Voice (Cloud)</string>
+    <string name="provider_gemini_desc">Placeholder — memerlukan Firebase AI Logic. Saat ini mengembalikan sampel audio lokal berlabel.</string>
+    <string name="provider_proxy_title">Backend Proxy Kustom (HTTPS)</string>
+    <string name="provider_proxy_desc">Hubungkan ke server Node.js / FastAPI milikmu untuk ElevenLabs, OpenAI TTS, atau Edge TTS agar API key tetap aman di server.</string>
+    <string name="provider_url_label">Endpoint Server (POST HTTPS)</string>
+    <string name="provider_url_placeholder">https://api.domainmu.com/v1/tts</string>
+    <string name="provider_upstream_label">Layanan Backend Tujuan</string>
+    <string name="provider_save_config">Simpan Konfigurasi</string>
+    <string name="provider_saved_msg">Konfigurasi provider berhasil disimpan.</string>
+    <string name="provider_url_error">Gunakan URL HTTPS yang valid (mis. https://servermu.com/tts).</string>
+    <string name="provider_support_card_title">Dukung Kreator</string>
+    <string name="provider_support_card_body">Suka dengan Suara Studio? Dukung pengembangan aplikasi melalui SociaBuzz.</string>
+    <string name="provider_open_sociabuzz">Buka SociaBuzz</string>
+    <string name="provider_json_hint">Format POST JSON: text, voiceId, language, speed, pitch, provider → mengembalikan bytes audio (MP3/WAV).</string>
+</resources>
